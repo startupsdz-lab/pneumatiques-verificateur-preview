@@ -4,7 +4,8 @@ on:
   push:
     branches: [main]
     paths:
-      - "pneumatiques-verificateur-preview.zip"
+      - "index.html"
+      - "assets/**"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
 
@@ -24,16 +25,16 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout preview repository
+      - name: Checkout compiled preview
         uses: actions/checkout@v4
 
-      - name: Extract compiled preview
+      - name: Validate and prepare static site
         run: |
-          test -f pneumatiques-verificateur-preview.zip
+          test -s index.html
+          test -d assets
           mkdir site
-          unzip -q pneumatiques-verificateur-preview.zip -d site
-          test -s site/index.html
-          test -d site/assets
+          cp index.html site/
+          cp -R assets site/
           find site -maxdepth 2 -type f -print
 
       - name: Configure GitHub Pages
