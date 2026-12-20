@@ -6,6 +6,7 @@ on:
     paths:
       - "index.html"
       - "assets/**"
+      - "ocr/**"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
 
@@ -28,23 +29,28 @@ jobs:
       - name: Checkout compiled preview
         uses: actions/checkout@v4
 
-      - name: Check whether a compiled preview has been published
+      - name: Check whether a complete compiled preview has been published
         id: preview
         run: |
-          if [ -s index.html ] && [ -d assets ]; then
+          if [ -s index.html ] && [ -d assets ] && [ -s ocr/worker.min.js ]; then
             echo "ready=true" >> "$GITHUB_OUTPUT"
           else
             echo "ready=false" >> "$GITHUB_OUTPUT"
-            echo "No compiled preview files yet; waiting for the private repository publisher."
+            echo "No complete compiled preview with local OCR resources yet; waiting for the private repository publisher."
           fi
 
       - name: Validate and prepare static site
         if: steps.preview.outputs.ready == 'true'
         run: |
+          set -euo pipefail
+          test -d ocr/core
+          test -s ocr/lang/eng.traineddata.gz
+          test -s ocr/lang/fra.traineddata.gz
           mkdir site
           cp index.html site/
           cp -R assets site/
-          find site -maxdepth 2 -type f -print
+          cp -R ocr site/
+          find site -maxdepth 3 -type f -print
 
       - name: Configure GitHub Pages
         if: steps.preview.outputs.ready == 'true'
