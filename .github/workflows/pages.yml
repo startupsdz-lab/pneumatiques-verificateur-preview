@@ -28,23 +28,35 @@ jobs:
       - name: Checkout compiled preview
         uses: actions/checkout@v4
 
-      - name: Validate and prepare static site
+      - name: Check whether a compiled preview has been published
+        id: preview
         run: |
-          test -s index.html
-          test -d assets
+          if [ -s index.html ] && [ -d assets ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "No compiled preview files yet; waiting for the private repository publisher."
+          fi
+
+      - name: Validate and prepare static site
+        if: steps.preview.outputs.ready == 'true'
+        run: |
           mkdir site
           cp index.html site/
           cp -R assets site/
           find site -maxdepth 2 -type f -print
 
       - name: Configure GitHub Pages
+        if: steps.preview.outputs.ready == 'true'
         uses: actions/configure-pages@v5
 
       - name: Upload Pages artifact
+        if: steps.preview.outputs.ready == 'true'
         uses: actions/upload-pages-artifact@v3
         with:
           path: site
 
       - name: Deploy to GitHub Pages
+        if: steps.preview.outputs.ready == 'true'
         id: deployment
         uses: actions/deploy-pages@v4
