@@ -1,19 +1,30 @@
 <!doctype html>
-<html lang="fr">
+<html lang="fr" data-theme="light">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#f5f5f0" />
+    <meta name="theme-color" content="#f3f1e9" />
     <meta name="description" content="Application locale de vérification de conformité des pneumatiques." />
     <title>Vérificateur de pneumatiques</title>
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem("pv-theme");
+          var theme = saved === "dark" || saved === "light" ? saved : "light";
+          document.documentElement.setAttribute("data-theme", theme);
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute("content", theme === "dark" ? "#11120f" : "#f3f1e9");
+        } catch (e) {}
+      })();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=DM+Sans:wght@400;500;700&family=IBM+Plex+Mono:wght@500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
       rel="stylesheet"
     />
-    <script type="module" crossorigin src="/pneumatiques-verificateur-preview/assets/index-DQcA-ZIL.js"></script>
-    <link rel="stylesheet" crossorigin href="/pneumatiques-verificateur-preview/assets/index-DUycje7L.css">
+    <script type="module" crossorigin src="/pneumatiques-verificateur-preview/assets/index-DBAqqi2q.js"></script>
+    <link rel="stylesheet" crossorigin href="/pneumatiques-verificateur-preview/assets/index-rHbOQUsL.css">
   </head>
   <body>
     <div id="root"></div>
